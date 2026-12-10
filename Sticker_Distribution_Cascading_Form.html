@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>India Post — Sticker Distribution Reporting</title>
+<style>
+  :root {
+    --bg: #000000;
+    --surface: rgba(24, 24, 28, 0.78);
+    --surface-hover: rgba(36, 36, 42, 0.88);
+    --border: rgba(255, 255, 255, 0.12);
+    --border-focus: #ef4444;
+    --accent: #dc2626;
+    --accent-glow: rgba(220, 38, 38, 0.35);
+    --gold: #f59e0b;
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
+    --success: #10b981;
+    --radius: 16px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    background-image: 
+      radial-gradient(circle at 15% 15%, rgba(220, 38, 38, 0.16) 0%, transparent 45%),
+      radial-gradient(circle at 85% 85%, rgba(245, 158, 11, 0.10) 0%, transparent 45%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px 40px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 540px;
+  }
+
+  .header-card {
+    background: var(--surface);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  }
+
+  .header-text .org-tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+
+  .header-text h1 {
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #ffffff;
+  }
+
+  .header-text p {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .badge-pill {
+    background: rgba(220, 38, 38, 0.18);
+    border: 1px solid rgba(220, 38, 38, 0.45);
+    color: #fca5a5;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .form-card {
+    background: var(--surface);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 20px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+  }
+
+  .quick-search-box {
+    margin-bottom: 20px;
+    padding-bottom: 18px;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.14);
+  }
+
+  .field-group {
+    margin-bottom: 16px;
+    position: relative;
+  }
+
+  label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: #e2e8f0;
+    margin-bottom: 7px;
+  }
+
+  label .step-num {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.07);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  select, input[type="number"], input[type="text"] {
+    width: 100%;
+    background: rgba(12, 12, 15, 0.9);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: #ffffff;
+    font-size: 15px;
+    padding: 12px 14px;
+    outline: none;
+    transition: all 0.2s ease;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M4.646 6.646a.5.5 0 0 1 .708 0L8 9.293l2.646-2.647a.5.5 0 0 1 .708.708l-3 3a.5.5 0 0 1-.708 0l-3-3a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 38px;
+  }
+
+  select:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  select:focus, input:focus {
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+
+  .search-results {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #141418;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 12px;
+    margin-top: 4px;
+    max-height: 220px;
+    overflow-y: auto;
+    z-index: 50;
+    display: none;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85);
+  }
+
+  .search-item {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .search-item:hover {
+    background: rgba(220, 38, 38, 0.22);
+  }
+
+  .search-item .bo-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .search-item .bo-path {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .summary-strip {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 11px 14px;
+    margin-bottom: 18px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    display: none;
+    line-height: 1.5;
+  }
+
+  .summary-strip strong {
+    color: #ffffff;
+  }
+
+  .btn-submit {
+    width: 100%;
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    color: #ffffff;
+    font-size: 15.5px;
+    font-weight: 700;
+    border: none;
+    border-radius: 999px;
+    padding: 14px 20px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s;
+    box-shadow: 0 8px 24px rgba(220, 38, 38, 0.4);
+  }
+
+  .btn-submit:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 28px rgba(220, 38, 38, 0.55);
+  }
+
+  .btn-submit:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .status-msg {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 500;
+    display: none;
+    text-align: center;
+  }
+
+  .status-success {
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    color: #6ee7b7;
+  }
+
+  .status-error {
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #fca5a5;
+  }
+
+  .recent-card {
+    margin-top: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    display: none;
+  }
+
+  .recent-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .recent-header h3 {
+    font-size: 13px;
+    font-weight: 700;
+    color: #e2e8f0;
+  }
+
+  .btn-csv {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .btn-csv:hover {
+    background: rgba(255, 255, 255, 0.15);
+  }
+
+  .log-list {
+    list-style: none;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .log-list li {
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .log-list li:last-child {
+    border-bottom: none;
+  }
+
+  .log-qty {
+    color: var(--gold);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header-card">
+    <div class="header-text">
+      <div class="org-tag">Department of Posts • Rajasthan Southern Region</div>
+      <h1>Sticker Pasting Entry Form</h1>
+      <p>Verified 4-Level Cascading Office Hierarchy (2,892 BOs)</p>
+    </div>
+    <div class="badge-pill">Pivot-Ready</div>
+  </div>
+
+  <div class="form-card">
+    <div class="quick-search-box field-group">
+      <label for="quickSearch">
+        <span>Quick Search BO Name (Auto-Fills Hierarchy)</span>
+        <span class="step-num">Optional</span>
+      </label>
+      <input type="text" id="quickSearch" placeholder="Type at least 3 letters of BO name..." autocomplete="off">
+      <div id="searchResults" class="search-results"></div>
+    </div>
+
+    <form id="stickerForm">
+      <div class="field-group">
+        <label for="division">
+          <span>1. Division</span>
+          <span class="step-num">Required</span>
+        </label>
+        <select id="division" required>
+          <option value="">-- Select Division --</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="subDivision">
+          <span>2. Sub Division</span>
+          <span class="step-num">Required</span>
+        </label>
+        <select id="subDivision" required disabled>
+          <option value="">-- Select Sub Division --</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="accountOffice">
+          <span>3. Account Office (SO / HO)</span>
+          <span class="step-num">Required</span>
+        </label>
+        <select id="accountOffice" required disabled>
+          <option value="">-- Select Account Office --</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="boName">
+          <span>4. Branch Office (BO Name)</span>
+          <span class="step-num">Required</span>
+        </label>
+        <select id="boName" required disabled>
+          <option value="">-- Select BO Name --</option>
+        </select>
+      </div>
+
+      <div id="summaryStrip" class="summary-strip"></div>
+
+      <div class="field-group">
+        <label for="stickerCount">
+          <span>5. Number of Stickers Pasted</span>
+          <span class="step-num">Numeric</span>
+        </label>
+        <input type="number" id="stickerCount" min="0" max="50000" step="1" placeholder="Enter count (e.g., 25)" required>
+      </div>
+
+      <button type="submit" id="submitBtn" class="btn-submit">Submit Entry</button>
+      <div id="statusMsg" class="status-msg"></div>
+    </form>
+  </div>
+
+  <div id="recentCard" class="recent-card">
+    <div class="recent-header">
+      <h3>Submitted Entries (This Device)</h3>
+      <button type="button" id="downloadCsvBtn" class="btn-csv">Export CSV</button>
+    </div>
+    <ul id="logList" class="log-list"></ul>
+  </div>
+</div>
+
+<script>
+  const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxfNeLjcB5lLdJ9DLDqlmHOH5zA4ms-E6Iv6JhjwklRM1d-mMlU7ttpuGjEdsCETufa/exec";
+
+  const HIERARCHY = {"Ajmer":{"Ajmer North Sub Division":{"Crpf Ajmer S.O":["Ajaisar B.O","Hathi Khera B.O","Kharkheri B.O"],"Pushkar S.O":["Bhagwan Pura B.O","Deo Nagar B.O","Ganahera B.O","Kanas B.O","Kishanpura B.O","Nand B.O","Picholia B.O","Tilora B.O"]},"Ajmer Sub Division":{"Hmt Ajmer Dtso S.O":["Dorai B.O","Somalpur B.O"],"Ie Makhu Pura Ajmer S.O":["Makhupura B.O","Sendaria B.O"],"Karel S.O":["Kanwalai B.O","Khori B.O"],"Madar S.O":["Nareli B.O","Rasoolpura B.O"],"Raj Garh Ajmer S.O":["Bithur B.O","Kaklana B.O","Kotaj B.O","Maya Pur B.O"],"Regional College Ajmer S.O":["Chorsiawas B.O","Makarwali B.O"],"Saradhana S.O":["Amba Masina B.O","Bhaonta B.O","Dumara B.O","Kesarpura B.O","Makrera B.O","Nooriawas B.O","Tabiji B.O"],"TABIJI SO":["Hatundi B.O"]},"Kishangarh Sub Division":{"Arain S.O":["Akodia B.O","Bhamolao B.O","Bhogadeet B.O","Dadia B.O","Dang B.O","Gagunda B.O","Gothiana B.O","Kakalwara B.O","Kalanada B.O","Lamba B.O","Sandolia B.O","Sironj B.O"],"Direct / Unassigned SO":["Bandar Sindari B.O","Barna B.O","Deo Puri B.O","Dhasook B.O","Dindwara B.O","Jheerota B.O","Katsura B.O","Khandach B.O","Mundoti B.O","Ralaota B.O","Sardar Singh Ki Dhani B.O","Sursura B.O","Thal B.O"],"Gagwana S.O":["Bhudol B.O","Bubani B.O","Chachiawas B.O","Gegal Akhari B.O","Googhra B.O","Kayar B.O","Ladpura B.O","Mohami B.O","Untra B.O"],"Harmara S.O":["Buharu B.O","Chhota Naraina B.O"],"Karkeri S.O":["Amarpura B.O"],"Kishangarh City S.O":["Sargaon B.O","Silora B.O","Tikawara B.O","Udaipur Kalan B.O"],"Kuchil S.O":["Ararka B.O","Babaicha B.O","Chitakhera B.O","Kayampura B.O","Magra B.O","Magri B.O","Narwar B.O"],"Roopnagar S.O":["Bhadoon B.O","Jajota B.O","Kotdi B.O","Nawa B.O","Nitooti B.O","Nosal B.O","Paner B.O","Raghunath Pura B.O","Sinodia B.O","Tyod B.O"],"Salemabad S.O":["Khatoli B.O","Pinglod B.O","Singara B.O","Tityari B.O"],"Srinagar S.O Ajmer":["Badliya B.O","Beer B.O","Danta B.O","Farkia B.O","Jilawara B.O","Kana Kheri B.O","Kanpura B.O","Mundolao B.O","Palran B.O","Tihari B.O"],"Tiloniya S.O":["Nalu B.O","Patan B.O"]}},"Beawar":{"Beawar Sub Division":{"Barakhera S.O":["Asan B.O","Bamanheda B.O","Banjari B.O","Barakhan B.O","Khodmal B.O","Palri B.O","Roop Nagar Arnali B.O"],"Govind Garh S.O":["Leswa B.O"],"Jawaja S.O":["Anakar B.O","Bar Kochara B.O","Biliyawas B.O","Dewata B.O","Dunger Khera B.O","Saroth B.O"],"Jethana S.O":["Alipura B.O","Bhadsuri B.O","Dantra B.O","Dodiana B.O","Nagelao B.O"],"Kabra S.O":["Durgawas B.O","Jalia i B.O","Kishanpura B.O","Kotra B.O","Nai Kalan B.O","Noondri Mendratan B.O"],"Kharwa S.O":["Andheri Deori B.O","Beawar Khas B.O","Delwara B.O","Gola B.O","Kanakhera B.O","Lamana B.O","Piplaj B.O","Roopnagar B.O","Rudlai B.O","Sarmalia B.O","Suhawa B.O"],"Lotiyana S.O":["Rawatmal B.O","Soniana B.O","Taragarh Dadoli B.O"],"Mangliawas S.O":["Arjunpura B.O","Bhimpura B.O","Brickchiawas B.O","Leeri B.O"],"Pisangan S.O":["Budhwara B.O","Fathepura B.O","Kalesara B.O","Karnos B.O","Mewaria B.O","Pagaran B.O","Rampura Dabla B.O"],"RAMGARH S.O":["Dedpura B.O","Dewas B.O","Doulatpura B.O","Jeewana B.O","Jhak B.O","Shivpura Ghata B.O"],"Rajiawas S.O":["Atitmand B.O","Balad B.O","Bayala B.O","Borwa B.O","Deo Khera B.O","Gohana B.O","Kalinjer B.O","Laget Khera B.O","Malpura B.O","Narbad Khera B.O","Noondri Maldev B.O","Raitakhera B.O","Sarvena B.O","Sedaria B.O","Shahpura B.O","Surdiya B.O"],"Todgarh S.O":["Malto Ki Ber B.O"]},"Kekri Sub Division":{"Baghera S.O":["Deogaon B.O","Karonj B.O","Salari B.O","Taswaria B.O"],"Bhinai S.O":["Bubkiya B.O","Dhatol B.O","Khayda B.O","Sobri B.O"],"Fathegarh S.O":["Barol B.O","Bidla B.O","Borada B.O","Dabrella B.O","Kaseer B.O","Manoharpura B.O","Sher Garh B.O","Siyar B.O"],"Junia S.O":["Harpura B.O","Hingonia B.O","Lalai B.O","Lasadia B.O"],"Kadera S.O":["Aloli B.O","Bhimrawas B.O","Khawas B.O","Mehru Kalan B.O","Piplaj B.O","Sankariya B.O"],"Kekri S.O":["Ajgara B.O","Bharai B.O","Jetpura B.O","Kerot B.O","MEWADAKHURD B.O","Mevada Kalan B.O","Pranhera B.O","Rampali B.O","Sanpla B.O","Sarsari B.O","Sunpa B.O"],"Nagola S.O":["Barala B.O","Kanai Kalan B.O","Kanai Khurd B.O","Kurthal B.O","Nandsi B.O","Padlia B.O","Surkhand B.O"],"PARA S.O":["Bogla B.O","Dhundhari B.O","K.K.GOPAL B.O","Kohda B.O","Molkiya B.O","Pharkia B.O"],"Sarwar S.O":["Bhagwan Pura B.O","Jadana B.O","Khiriya B.O","Satolav B.O","Tajpura"],"Sawar S.O":["Bajata B.O","Bisundri B.O","Chitiawas B.O","Ghatiyali B.O","Gordha B.O","Gulgaon B.O","Kunwar Ji Ka Kalera B.O","Kushayata B.O","Napa Khera B.O","Sadara B.O","Tankawas B.O"]},"Nasirabad Sub Division":{"Bandanwara S.O":["Chhachhundra B.O","Jharwasa B.O","Karanti B.O","Kumharia B.O","Niyara B.O","Paranga B.O"],"Bhwani Khera S.O":["Baghsuri B.O","Banewara B.O","Boobaniya B.O","Nandla B.O","Rajosi B.O"],"Bijainagar S.O":["Badi B.O","Baral B.O","Barali B.O","Doulatpura B.O","Ekal Singha B.O","Nimera B.O","Ratakot B.O","Sathana B.O","Shikhrani B.O","Singhawal B.O"],"Champaneri S.O":["Deolia Kalan B.O","Gudha Khurd B.O","Lamagra B.O"],"Direct / Unassigned SO":["Arwar B.O","Asha Pura B.O","Bhagawant Pura B.O","Bhatiyani B.O","Derathu B.O","Dhal B.O","Dilwara B.O","Goyla B.O","Lawera B.O","Loharwara B.O","Motipura B.O","Sanod B.O","Sarana B.O","Shokalia B.O"],"Jalia II S.O":["Hanutia B.O","Kaniya B.O","Lodiyana B.O"],"Jamola S.O":["Begliawas B.O","Jhipian B.O","Lamba Kund Ka B.O","Satawaria B.O"],"Masuda S.O":["Deomali B.O","Dholadanta B.O","Harrajpura B.O","Keloo","Kheempura B.O","Kirap B.O","Lulwa B.O","Manpura B.O","Mayala B.O","Moyana B.O","Nandwara B.O","Shergarh B.O","Shyamgarh B.O"],"Ramsar S.O (Ajmer)":["Bahera","Jhadol B.O","Mandawaria B.O","Mawasia B.O","Morajhari B.O","Samproda B.O","Tilana B.O"],"Tantoti S.O":["Jotayan B.O","Kebania B.O","Kitap B.O","Rammalia B.O"]}},"Bhilwara":{"Bhilwara East Sub Division":{"Bigod S.O":["Dhakarkhedi B.O","Jalia B.O","Jawal B.O","Jojwa B.O","Kankrolia B.O","Khatwara B.O","Kishangarh B.O","Nandrai B.O","Shopura (Gega Ka Khera)","Suras B.O"],"Bijolian S.O":["Aroli B.O","Bhopatpura B.O","Bijolia Khurd B.O","Bikampura B.O","Chand Ji Ki Kheri B.O","Gopalpura B.O","Gudha B.O","Kasya Kala B.O","Makredi B.O","Naya Nagar B.O","Salawatia B.O","Tharoda B.O","Tiliswa B.O","Uma Ji Ka Kheda B.O"],"Kachola S.O":["Amalda B.O","Amargarh B.O","Bhagunagar B.O","Dhamnia B.O","Jassu Ji Ka Khera B.O","Jhanjhola B.O","Kheruna B.O","Manoharpura B.O","Rajgarh B.O","Sarthala B.O","Thal B.O","Titoda Tehla B.O"],"Kotri S.O":["Akola B.O","Barliyas B.O","Birdhol B.O","Borda B.O","Chhaprel B.O","Dantra B.O","Gahuli B.O","Gega Ka Khera B.O","Jeeva Ka Khera B.O","Kothaj B.O","Mansha B.O","Rased B.O","Redwas B.O","Reeth B.O","Sankda B.O","Swaipur B.O"],"Mandalgarh S.O":["Baldarkha B.O","Barundani B.O","Genoli B.O","Kalyanpura B.O","Khachrol B.O","Ladpura B.O","Mahuwa B.O","Manpura B.O","Mohanpura B.O","Ralayata B.O","Sarana B.O","Shyam Garh B.O","Singoli B.O","Srinagar B.O"],"Shyampura S. O.":["Bikaran B.O","Jalindri B.O","Malka Khera B.O","Mangthala B.O"],"Suwana S.O":["Arjiya B.O","Badla B.O","Ban Ka Kheda B.O","Bholi B.O","Danthal B.O","Haled B.O","Kanda B.O","Khedliya B.O","Kodu Kota B.O","Lasadiya B.O","Mahuwakhurd B.O","Rupaheli B.O","Sanganer B.O","Satola Ka Khera B.O","Seedriyas B.O","Udliyas B.O"]},"Bhilwara West Sub Division":{"Bagore S.O":["Adsipura B.O","Bavlas B.O","Boriapura B.O","Chandras B.O","Ghodas B.O","Joravarpura B.O","Leswa B.O","Sangwa B.O","Tunka B.O"],"Gangapur SO":["Amli B.O","Arnia B.O","Ashaholi B.O","Bharak B.O","Cheerkheda B.O","Delana B.O","Ganeshpura B.O","Lakhola B.O","Nandsha B.O","Shivrati B.O","Soniyana B.O"],"Hamirgarh S.O":["Ama B.O","Amli B.O","Bardod B.O","Gendliya B. O.","Jitya B.O","Kherabad B.O","Mangrop B.O","Ojayada B.O","Pipli B.O","Suthepa B.O","Swaroopganj B.O"],"Koshithal S.O":["Chawandia B.O","Deoria B.O","Galwa B.O","Jhadol B.O","Khemana B.O","Mokhunda B.O","Nandsha J B.O","Ullai B.O"],"Mandal S.O":["Baori B.O","Bhadu B.O","Chankhed B.O","Dhuwala B.O","Laduwas B.O","Luhariya B.O","Meja B.O","Santokpura B.O","Suras B.O"],"Pur S.O":["Atun B.O","Bhopalgarh B.O","Bhunas B.O","Dariba B.O","Deoli B.O","Dhosar B.O","Dudiya B.O","Gundli B.O","Gurlan B.O","Karoi CO B.O","Kochoria B.O","Mahendragarh B.O","Malola B.O","Pansal B.O","Pithas B.O","Rampuria B.O","Sethuria B.O"],"Raipur S.O":["Bheeta B.O","Borana CO B.O","Khankhermala B.O","Kot B.O","Nahari B.O","Narayan Khera B.O","Nathdiyas B.O","Palran B.O","Pitha Ka Khera B.O","Sagreo B.O","Sarewadi B.O","Thala B.O","Umari B.O"],"Sahada S.O":["Kangani B.O","Khankhala B.O","Majhawas B.O","Negdia Ka Khera B.O","Potlan B.O","Salera B.O","Sargaon B.O","Satliyas B.O","Surawas B.O"]},"Gulabpura Sub Division":{"Asind S.O":["Bajunda B.O","Barana B.O","Borela B.O","Chainpura B.O","Dantra B.O","Darawat CO B.O","Daulatgarh B.O","Jhalriya B.O","Katar B.O","Kavlas B.O","Kidimal B.O","Lachura B.O","Negdia B.O","Parasoli B.O","Ragunathpura B.O","Ratanpura B.O","Rooppura B.O","Tiloli B.O"],"Badnore S.O":["Bar B.O","Bhadsi B.O","Bhojpura B.O","Chatarpur B.O","Jaitgarh B.O","Khedela B.O","Mogar B.O","Ojhiyana B.O","Patan B.O","Pura B.O","Rampura B.O","Shekhawas B.O"],"Gulabpura S.O":["Badla B.O","Gageda B.O","Jalampura B.O","Lamba Khari Ka B.O","Taswariya B.O"],"Hurda S.O":["Agucha B.O"],"Mod Ka Nimbahera S.O":["Almas B.O","Bhagwanpura B.O","Bheemdiyas B.O","Brahmano Ki Sareri B.O","Ganglas B.O","Kabradia B.O","Karjaliya B.O","Keriya B.O","Palri B.O","Rupaheli Khurd B.O","Sirdiyas B.O"],"Railagaon S.O":["Balesaria B.O","Bera B.O","Dholi B.O","Ghadwala Ka Kheda B.O","Iras B.O","Kaliyas B.O","Kundia Kalan B.O","Lambia Kalan B.O","Lambia Khurd B.O","Lambia Station B.O","Motipur B.O","Sareri CO B.O","Sodar B.O"],"Raja Ji Ka Kareda S.O":["Amalda CO B.O","Bagolia B.O","Bemali B.O","Bhabhana B.O","Chileshwar B.O","Chitamba B.O","Dahimatha B.O","Dhuwala B.O","Gorkhiya B.O","Goverdhanpura B.O","Gyangarh B.O","Marewada B.O","Nimbahera Jatan B.O","Rampuria B.O","Shivpur B.O","Thana B.O"],"Rupaheli S.O":["Barantia B.O","Bhojras B.O","Dabla B.O","Gharta B.O","Kanvlias B.O","Kasuriya B.O","Tumkarwar B.O"],"Shambhugarh S.O":["Akarsada B.O","Amesar B.O","Antali B.O","Barsani B.O","Dantra B.O","Jagpura B.O","Khejri B.O","Motras B.O","Phalamada B.O","Sangramgarh B.O"]},"Shahapura Sub Division":{"Banera S.O":["Babrana B.O","Bara Mahuwa B.O","Baran B.O","Chamanpura B.O","Kalsans B.O","Kankolia B.O","Kunwar B.O","Rakshi B.O","Richda B.O","Salriya Kalan B.O","Sardarnagar B.O"],"Jahazpur S.O":["Amarwasi B.O","Borani B.O","Dhuwala B.O","Gadoli B.O","Gangithala B.O","Itunda B.O","Kuradia B.O","Luharikala B.O","Rawatkhera B.O","Sarsiya B.O","Tikar B.O","Uncha B.O"],"Kothian S.O":["Arwar B.O","Dhanop B.O","Itdiya B.O","Khamore B.O","Kotri Bhado Ki B.O","Sangria B.O"],"Pander S.O":["Bagudar B.O","Bavri B.O","Bharni Kalan B.O","Bihada B.O","Bishniya B.O","Gandher B.O","Jamoli B.O","Lasadia B.O","Paroli B.O","Ropan B.O","Titoda B.O","Titodi B.O"],"Phulia Kalan S.O":["Deoriya B.O","Dohriya B.O","Hukumpura B.O","Kanechan Kalan B.O","Kanechan Khurd B.O","Sangari B.O","Taswaria Basa B.O"],"Piplund S.O":["Bai B.O","Bankda B.O","Baroda B.O","Biletha B.O","Dhor B.O","Gudha B.O","Khajuri B.O","Shakkargarh B.O","Ullela B.O"],"Shahpura Raj S.O":["Amli Kalan B.O","Arnia Ghoda B.O","Arnia Rasa B.O","Bachkhera B.O","Basera B.O","Bhojpur B.O","Biliya B.O","Borda B.O","Dabla Chanda B.O","Dabla Kachra B.O","Dhikola B.O","Kadisahna B.O","Lulas B.O","Mahula B.O","Mata Ji Ka Khera B.O","Mindolia B.O","Pratappura B.O","Ragurajpura B.O","Rahad B.O","Tehnal B.O"],"Upreda S.O":["Baldarkha CO B.O","Bamnia B.O","Itmaria B.O","Megras B.O","Munshi B.O","Nimbahera Kalan B.O","Phulia Khurd B.O","Taswaria Khurd B.O"]}},"Chittorgarh":{"Chittorgarh North Sub Division":{"Bassi S.O (Chittorgarh)":["Abhaypur B.O","Amarpura B.O","Anwalhera B.O","Bichhore B.O","Bijaipur B.O","Dugar B.O","Gopalpura B.O (Bassi SO)","Khedi B.O","Kherpura B.O","Motipura B.O","Nagri B.O","Pal B.O (Bassi SO)","Palka B.O","Parsoli B.O (Bassi SO)","Rajgarh B.O","Sadi B.O (Bassi SO)","Sonagar B.O"],"Begun S.O":["Balkundi kalan B.O","Charcha","Chenchi B.O","Daulatpura B.O","Deopura B.O","Dhamancha B.O","Dorai B.O","Govindpura B.O","Guddakheda","Hadon Ki Morvan","Jainagar B.O","Jawada 1 B.O (Begun SO)","Katunda B.O","Mandawari B.O","Nandwai B.O","Pachunda B.O","Parlai","Raita B.O","Rawarda B.O","Sadi B.O (Begun SO)","Samria Khurd B.O","Thukrai B.O"],"Bhabhanagar S.O":["Agra","Badodiya B.O","Badoliya B.O","Barkheda","Chenpura","Eklingpura B.O","Jalkhera B.O","Khati kheda B.O","Kushalgarh","Mandesra B.O","Mohana B.O","Rajpura B.O"],"Bhensrodgarh S.O":["Borav B.O","Girdiya B.O","Gopalpura B.O (Bhensrodgarh SO)","Meghniwas B.O","Sripura B.O","Tamboliya B.O"],"Cement Factory S.O":["Barodia B.O","Putholi B.O","Sainik School B.O"],"Gangrar S.O":["Bavlas B.O","Bolon Ka Sanwta B.O","Bood B.O","Borda B.O","Chogawadi B.O","Jojaron Ka Kheda B.O","Kanti B.O","Kharkhanda B.O","Rood B.O","Soniyana B.O","Sudri B.O","Suwania B.O","Undwa B.O"],"Sadas S.O":["Jawasiya B.O","Kunwaliya B.O","Mandfiya B.O","Raghunathpura B.O","Sadi B.O (Sadas SO)","Tumbdiya B.O (Sadas SO)"],"Shambhupura S.O":["Arniapanth B.O","Ghatiawali B.O","Gilund B.O","Jalampura B.O","Samri B.O","Satkhanda B.O"]},"Chittorgarh South Sub Division":{"Akola S.O (Chittorgarh)":["Chakunda B.O","Chorwadi B.O","Gundli B.O","Karjali B.O","Karukada BO","Murla B.O","Nilod B.O","Patoliya B.O","Tana B.O","Umand B.O"],"Bhadsaura S.O":["Bagund B.O","Bansen B.O","Kunthana B.O","Leswa B.O","Mangalwad B.O","Napania B.O","Pipalwas B.O"],"Bhoopal Sagar S.O":["Bhoopal Nagar B.O","Kankarwa B.O","Mungana B.O (Bhoopal Sagar)","Pari B.O","Phalasiya B.O","Usrol B.O"],"Ghosunda S.O":["Dhanet Kalan B.O","Kanthariya Chobe Ji Ka B.O","Kashmore B.O","Mishron Ki Pipli B.O","Odund B.O","Pandoli Mataji Ki B.O","Rewliya Khurd B.O","Satpura B.O","Surpur B.O"],"Kapasan S.O":["Anoppura B.O (Kapasan)","Babrana B.O","Balarda B.O","Bhatton Ka Bamniya B.O","Damakheda B.O","Dhamana B.O","Dowani B.O","Hathiyana B.O","Jashma B.O","Kanakhera B.O","Nimbahera B.O","Pandoli Station B.O","Roliya B.O","Uchnar Khurd B.O"],"Mangalwad S.O":["Idra B.O","Lothiyana B.O","Morwan B.O","Nagawali B.O","Sangesara B.O"],"Pahuna S.O":["Bhalotan Ki Khedi B.O","Lasadiya Kalan B.O","Nevaria B.O","Rewara B.O","Sihana B.O"],"Rashmi S.O":["Adana B.O","Arni B.O","Bhimgarh B.O","Dindoli B.O","Harnathpura B.O","Jadana B.O","Marmi B.O","Muroli B.O","Sankhli B.O","Upreda B.O"],"Senthi S.O":["Chittorgarh Fort B.O","Deori B.O","Netawal garh pachali B.O","Ochhari B.O","Sehnwa B.O","Semalpura B.O","Semlia B.O(Senthi)"],"Singhpur S.O (Chittorgarh)":["Banakiya kalan B.O","Baru B.O","Hingoria B.O","Jitiya B.O","Langach B.O","Maharaj Ki Netawal B.O","Narela B.O","Tumbdia B.O"]},"Dhariawad Sub Division":{"Bansi S.O (Chittorgarh)":["Badwal B.O","Kewalpura B.O","Mahuda B.O"],"Barisadari S.O":["Bhatoli Brahman B.O","Jarkhana B.O","Karju B.O","Khardeola B.O","Kiratpura B.O","Laxmipura B.O","Manpura Jagir B.O","Munjuwa B.O","Parsoli B.O (Bari Sadri S.O)","Rati Chand Ji Ka Kheda B.O","Sangriya B.O","Satola B.O"],"Boheda S.O":["Binayaka B.O","Delwas B.O","Karsana B.O"],"Devgarh S.O":["Anuppura B.O (Devgarh)","Badi Lank B.O","Chiklad B.O","Gyaspur B.O","Jamboo Vela B.O","Jolar B.O","Kotwal B.O","Mand Kalan B.O","Nakor B.O","Pal B.O (Devgarh)","Pandawa B.O","Rampuriya B.O"],"Dhariawad S.O":["Bhojpur B.O","Cheri B.O","Dantaliya B.O","Devla B.O","Gadriawas B.O","Gadwas B.O","Jhadoli B.O","Keshariawad B.O","Lohagarh B.O","Managaon B.O","Nalwa B.O","Pahada B.O","Parel B.O","Piplia B.O","Sihar B.O"],"Parsola S.O":["Aad B.O","Anant B.O","Bharkundi B.O","Boria B.O","Gopalpura B.O","Gothda B.O","Khunta B.O","Lodiya B.O","Mandvi B.O","Mungana B.O"],"Peepalkhoont S.O":["BILDIYA B.O","Banghati B.O","Bori B.O (Peepalkhoont S.O)","Chhari B.O","Dunglavani B.O","Ghantali B.O","Jamli B.O","Kelamela B.O","Kupda B.O","Nayan B.O","Prithvipura BO","Sodalpur B.O","Sowaniya B.O"],"Suhagpura S.O":["Kachotiya B.O","Kerwas B.O","Mota Dhamaniya B.O","Motikhedi B.O","Padliya B.O","Pateliya B.O","Ratanpuria B.O","Semliya B.O","Veerpur B.O"]},"Nimbahera Sub Division":{"Bhadesar S.O":["Asawara B.O","Bhalundi B.O","Dheerji Ka Kheda B.O","Potla Jagir B.O"],"Binota S.O":["Bambori B.O","Bhagwanpura B.O","Jaloda Jagir B.O","Khodip B.O","Mandla Charan B.O","Nanana B.O"],"Chhoti Sadri S.O":["Ambawali B.O","Dhaula Pani B.O","Gagrol B.O","Ganeshpura B.O","Gomana B.O","Jalodia B.O","Kalakot B.O","Karunda B.O (Choti Sadri SO)","Kesunda B.O","Narani B.O","Peelikheda B.O","Pithalwadi Kalan B.O","Semarthali B.O","Siyakhedi B.O","Subi B.O","Swaroopganj B.O"],"Doongla S.O":["Alod B.O","Arned B.O","Badwai B.O","Biloda B.O","Palod B.O","Phalodara B.O","Pirana B.O","Rawatpura B.O","Semlia Peela Kheda B.O"],"Kanera S.O":["Bangreda Ghata B.O","Melana B.O","Sarsi B.O"],"Mandfiya S.O":["Akola Kalan B.O","Akya B.O","Bhatoli Bagriyan B.O","Chikarda B.O","Dhanet B.O","Nadakheda B.O"],"Mangrol S.O":["Arnia Joshi B.O","Arnoda B.O","Bhavliya B.O","Karunda B.O (Mangrol SO)","Udpura B.O","Unkhliya B.O"],"Nikumbh S.O":["Bhanuja B.O","Gardana B.O","Khermalia B.O","Napawali B.O","Peend B.O","Punawali B.O","Sadalkhera B.O"],"Nimbahera S.O":["Badolighata B.O","Badolimadhosingh B.O","Bangreda B.O","Bari B.O","Basera B.O (Nimbahera SO)","Dalla Kishanpura B.O","Doria B.O","Gadola B.O","Jaliya B.O","Jawada II B.O","Keli B.O","Kotri Kalan B.O","Lasdawan B.O","Marjivi B.O","Phalwa B.O","Ranikhera B.O","Rassoolpura B.O"],"Sawa S.O":["Chiksi B.O","Kannoj B.O","Nahargarh B.O","Sukhwada B.O"]},"Pratapgarh Sub Division":{"Arnod S.O":["Achlawada B.O","Achnera B.O","Badwas kalan B.O","Bedma B.O","Chupna B.O","Fatehgarh B.O","Hinglat B.O","Jajli B.O","Kanad B.O","Kotri B.O","Lalgarh B.O","Moheda B.O","Mowai B.O","Nagdi B.O","Naugawa B.O","Sagathali Thana B.O","Veerawali B.O"],"Dalot S.O":["Ajanda B.O","Ambirama B.O","Barisagthali B.O","Bordia B.O","Bori B.O","Chakunda B.O (Dalot S.O)","Chandera B.O","Jeerawata B.O","Kangarh B.O","Ninor B.O","Raipur B.O","Raipur Jungle B.O","Salamgarh B.O","Sevna B.O","Unthel B.O","Veerpura"],"Dhamotar S.O":["Baori Kheda B.O","Barawarda B.O","Bori B.O (Dhamotar S.O)","Dhiknia B.O","Dudhli Tanda B.O","Khedanarsingh Mata B.O","Madhura Talab B.O","Meriya Khedi B.O","Narayan Kheda B.O","Sidhpura B.O","Teela B.O","Untakheda B.O"],"Pratapgarh S.O (Chittorgarh)":["Achalpur B.O","Akhepur B.O","Amalawad B.O","Angora B.O","Anwleshwar B.O","Asawata B.O","Bajranggarh B.O","Barotha B.O","Basad B.O","Basera B.O","Bilesari B.O","Dabda B.O","Dewad B.O","Gandher B.O","Gotarsi B.O","Jhansri B.O","Kalyanpura B.O","Kherot B.O","Kulthana B.O","Kuni B.O","Luhariya B.O","Mandawara B.O","Manohargarh B.O","Richawada B.O","Selarpura Kalan B.O","Varmandal B.O"],"Rathanjana S.O":["Bardia B.O","Bhuwasia B.O","Gadola B.O","Kanora B.O","Kesharpura B.O","Kheda B.O","Khoria B.O","Magroda B.O","Panmodi B.O","Peelu B.O","Sakriya B.O","Semnop B.O","Thada B.O"]}},"Dungarpur":{"Banswara North Sub Division":{"Direct / Unassigned SO":["Badgaon B.O","Badliya B.O","Badrel Khurd B.O","Bari B.O","Bhapor B.O","Bor Khaber B.O","Boriya B.O","Borwat B.O","Chachakota B.O","Chanduji Ka Gada B.O","Chhoti Sarwan B.O","Chriyawasa B.O","Danakshari B.O","Danpur B.O","Fefar B.O","Ghalkiya B.O","Godi Tejpur B.O","Harnathpura B.O","Jahapura B.O","Jhuphel B.O","Kalakhet B.O","Katumbi B.O","Kesarpura B.O","Khajuri B.O","Khandu B.O","Kheda Khas B.O","Kotda Tribal B.O","Kundal B.O","Kundla Kalan B.O","Kupda B.O","Kuwania B.O","Lodha B.O","Maheshpura B.O","Makanpura B.O","Mordi Nichali B.O","Nalda B.O","Napla B.O","Navagoan B.O","Nichala Ghantala B.O","Palaswani B.O","Panchalwasa B.O","Rohida B.O","Sevna B.O","Singhpura B.O","Sundni B.O","Surpur B.O","Tamtiya B.O","Tejpur B.O","Thikariya B.O","Upla Ghantala B.O"],"Ganoda S.O":["Amar Singh Ka Garha B.O","Asan B.O","Bamanparda B.O","Bhimpur B.O","Bhoyar B.O","Bhuwasa B.O","Borda B.O","Buda Bassi B.O","Dukwara B.O","Karanpur B.O","Mota Gaon B.O","Mota Tanda B.O"],"Ghatol S.O":["Amarthun B.O","Badana B.O","Delwara Lokiya B.O","Devda B.O","Doodka B.O","Jagpura B.O","Jharkaniya B.O","Kanji Ka Gada B.O","Padal Badi B.O","Padal Chhoti B.O","Padoli Gordhan B.O","Padoli Rathor B.O","Runjia B.O","Sanawasa B.O"],"Khamera S.O":["Borpikanta B.O","Dagal B.O","Dungar B.O","Dungariya B.O","Kanthao B.O","Kherwa B.O","Miyasa B.O","Mudasal B.O","Narwali B.O","Rupji Ka Kheda B.O","Sarodia B.O"],"Mahidam S.O":["Bhungda B.O","Cheeb B.O","Kherdabara B.O","Vadgun B.O"],"Talwara S.O":["Bhachadiya B.O","Gamdi B.O","Kunwala B.O","Kushalpura B.O","Masotiya B.O","Sagwadiya B.O","Sundanpur B.O","Vajwanaia B.O"]},"Banswara South Sub Division":{"Anandpuri S.O (Banswara)":["Amaliya Ambadara B.O","Badliya B.O","Barjodia B.O","Chandarwara B.O","Cheekli Teja B.O","Chhaja B.O","Dokar B.O","Kajalia B.O","Madkola B.O","Minapadar B.O","Mundri B.O","Naharpura B.O","Obla B.O","Phalwa B.O","Sundrao B.O","Tamtiya B.O","Vareth B.O"],"Bagidora S.O":["Bhaler Bhodar B.O","Chordi B.O","Dhalar B.O","Gangad Talai B.O","Handi B.O","Jambudi B.O","Jhanjharwa kalan B.O","Jher Moti B.O","Khodalim B.O","Khunta Galiya B.O","Lankai B.O","Moti Timbi B.O","Ram ka Munna B.O","Rohaniya B.O","Rohanwari B.O","Salia B.O","Sallopat B.O","Sangariya B.O","Shergarh B.O","Udaipura B.O","Ummadgarhi B.O"],"Barodia S.O":["Barigama B.O","Budwa B.O","Chokhala B.O","Karji B.O","Limthan B.O","Pali Kalan B.O","Sagrod B.O","Saliya B.O","Samaria B.O","Surwania B.O"],"Chhinch S.O":["Balawara B.O","Bansala B.O","Bodigama B.O","Naugama Chhinch B.O","Patan B.O","Pindarama B.O"],"Jolana S.O":["Ador B.O","Amja B.O","Bhatar B.O","Gopinath Ka Gada B.O","Madlada B.O","Nahali B.O","Odwara B.O","Panasi Chhoti B.O","Paraheda B.O","Raiyana B.O","Tamtiya Rathor B.O"],"Kalinjara S.O":["Biladi B.O","Lilwani B.O","Mahudi B.O","Nagawara B.O","Peeplod B.O","Rakho B.O","Sagwa B.O","Suwala B.O"],"Kushalgarh S.O":["Badi Sarwa B.O","Badli Pada B.O","Badwas Chhoti B.O","Bassi B.O","Charkani B.O","Chhoti Sarwa B.O","Jhikali B.O","Kalinjara B.O","Kotda Ranga B.O","Kushalapada B.O","Loharia B.O","Mokampura B.O","Mundri B.O","Padikalan B.O","Patan B.O","Ramgarh B.O","Sabalpur B.O","Thummath B.O","Timbada B.O","Unkala B.O"],"Sajjan Garh S.O":["Andeshwar B.O","Chaura Kalan B.O","Dungra Chhota B.O","Dungra Kalan B.O","Godawada Nareng B.O","Himmatgarh B.O","Itala B.O","Jalampura B.O","Kasarwadi B.O","Khundni Rupa B.O","Machchar Para B.O","Magarda Bada B.O","Mahudi Maska B.O","Rath Dhanraj B.O","Rohaniya Laxman Singh B.O","Tambesara B.O","Tanda Mangla B.O","Tandi Kalan B.O"]},"Dungarpur North Sub Division":{"Aspur S.O":["Amaritia B.O","Gol B.O","Khudarda B.O","Parda Itiwar B.O","Raiki B.O","Somkamla Amba B.O","Tokwasa B.O"],"Bankora S.O":["Bhasore B.O","Gada Kumharia B.O","Galiana B.O","Jaspur Jabka B.O","Khalil B.O","Kokapur B.O","Lilwasa B.O","Mowai B.O"],"Bichhiwara S.O":["Amzara B.O","Barothi B.O","Chhapi B.O","Chundawada B.O","Dhamod B.O","Ged B.O","Khajuri B.O","Kherwada B.O","Malmatha B.O","Modar B.O","Palisoda B.O","Palpadar B.O","Ratanpur B.O","Talaiya B.O"],"Damdi S.O":["Asela B.O","Dhavri B.O","Dowda B.O","Gada Moraiya B.O","Kheda Kachhwasa B.O","Kherwara Sulai B.O","Naraniya B.O","Pagara B.O","Paldhara B.O","Underda B.O","Upergaon B.O","Vassi B.O"],"Kanba S.O":["Balwara B.O","Bhiyana B.O","Bori B.O","Gadmala B.O","Ghugra B.O","Karoli B.O","Navalshyam B.O","Odabada B.O","Sabli B.O","Sanchia B.O","Thana B.O"],"Paldeval S.O":["Bokhla B.O","Dewal B.O","Gamdi Deval B.O","Gamdi Pal B.O","Garduna B.O","Gumanpura B.O","Rampur Sati B.O","Shishod B.O","Tadi Obri B.O","Vada B.O","Vagdari B.O"],"Punali S.O":["Kolkhanda B.O","Mandav B.O","Mando Ki Pal B.O"],"Punjpur S.O":["Baroda B.O","Bhiyodi B.O","Bodigama Chhota B.O","Bodigama bada B.O","Ghothda B.O","Jhariyana B.O","Kabja B.O","Katisor B.O","Lapania B.O","Mal B.O","Pachalasa Bada B.O","Pachlasa Chhota B.O","Vasunder Chhoti B.O"],"Ramgarh S.O (Dungarpur)":["Bhojato Ka Oda B.O","Deosomnath B.O","Devla B.O","Dhatana B.O","Faloj B.O","Ganeshpur B.O","Hathai B.O","Indora B.O","Kanthadi B.O","Kareliya B.O","Kheda Samor B.O","Khempur B.O","Odwariya B.O","Parda Thoor B.O","Ragunathpura B.O","Sakani B.O","Savgarh B.O","Thoor ki pal B.O"]},"Dungarpur South Sub Division":{"Antri S.O":["Balota B.O","Bilia Badgama B.O","Chouki B.O","Dojapal B.O","Hirata B.O","Kanhari B.O","Nalwarda B.O","Salaj B.O","Surata B.O"],"Chikhli S.O (Dungarpur)":["Ambada B.O","Badgama B.O","Bawadi B.O","Dhangaon B.O","Doongar B.O","Dungarsaran B.O","Gada Mertiya B.O","Gariyata B.O","Gundlara B.O","Jasela B.O","Khedasa B.O","Kochri B.O","Kuwan B.O","Nandia B.O","Panch Kundli B.O","Ramsore B.O","Rathari B.O","Saleda B.O","Sendola B.O","Tamboliya B.O"],"Dhambola S.O":["Bansia B.O","Bodamali B.O","Gandhwa B.O","Ghuver B.O","Karawada B.O","Nagria Panchela B.O","Pohri Khatu B.O","Pohri Patelan B.O","Vedsa B.O"],"Direct / Unassigned SO":["Bildi B.O","Galander B.O","Gamdi Ahada B.O","Jalukuwa B.O","Kherwara Chela B.O","Mada B.O","Mandwa B.O","Mathugamda B.O","Metali B.O","Mewada B.O","Pal Mathugamda B.O","Piplada B.O","Rampur Mewada B.O","Rohanwara B.O","Sundarpur B.O","Surpur B.O","Teejwar B.O","Veerpur B.O","Wer B.O"],"Obri S.O":["Barbudnia B.O","Decha B.O","Parda Mehton ka B.O","Pepala Gunj B.O","Phaota B.O","Virat B.O"],"Peeth S.O":["Bandela B.O","Bankra B.O","Bhachdhia B.O","Dariyati B.O","Dhodhra B.O","Dhoondhariya B.O","Dookan B.O","Jharani B.O","Jorawarpur B.O","Malakholda B.O","Punawada B.O","Rajpur B.O"],"Simalwara S.O":["Charwara B.O","Gada Gokal B.O","Jalap B.O","Jhalai B.O","Likhi Badi B.O","Mandli B.O","Rasta B.O","Sadaria B.O","Sakarsi B.O","Sarthuna B.O","Seethal B.O"],"Thakarda S.O":["Beejawara B.O","Gada Bejaniya B.O","Kahela B.O","Nandod B.O","Nokhna B.O","Nougama B.O","Tamtiya B.O","Varda B.O"],"Vikasnagar S.O (Dungarpur)":["Bera B.O","Bhinda B.O","Genji B.O","Ghata B.O","Jhonthri B.O","Mahudipal B.O","Pagara B.O","Pokhrun B.O","Rainta B.O","Sansarpur B.O","Venja B.O"]},"Sagwara Sub Division":{"Arthuna S.O":["Anjana B.O","Bassi Badi B.O","Biloda B.O","Kesarpura B.O","Kotda B.O","Nawadhara B.O","Paderi B.O","Panchawara B.O","Saranpur B.O","Vakhatpura B.O"],"Bhiluda S.O":["Diwda Bada B.O","Jethana B.O","Semalia Pandya B.O","Vageri B.O","Vandarved B.O"],"Chitri S.O":["Baba Ki Bar B.O","Bhemai B.O","Bhesara Bara B.O","Gada Jasrajpur B.O","Jhosawa B.O","Jogpur B.O","Kasariya B.O","Likhatiya B.O","Parda Mataji B.O","Ratriya B.O","Ubli B.O"],"Galiakot S.O":["Silohi B.O"],"Garhi S.O (Banswara)":["Agarpura B.O","Asoda B.O","Berwa B.O","Bhagora B.O","Bori B.O","Chopasang B.O","Daduka B.O","Jharas B.O","Kheran Ka Parda B.O","Khodan B.O","Malana B.O","Matwala B.O","Mor B.O","Naya Goan B.O","Samagarha B.O","Umbada B.O"],"Khadagda S.O":["Ambada B.O","Chadoli B.O","Daiyana B.O","Diwda Chhota B.O","Ghata Ka Gaon B.O","Ghotaad B.O","Hadmala B.O","Leemri B.O","Mewara B.O","Semlia Ghata B.O","Suraj Gaon B.O"],"Luharia S.O":["Akhepanji Ka Gara B.O","Lasada B.O","Paloda B.O","Thikariya B.O"],"Padwa S.O (Dungarpur)":["Akhepur B.O","Gamdi Devki B.O","Karada B.O","Oad B.O","Padra B.O"],"Partapur S.O":["Badi Saredi B.O","Bhimsore B.O","Kheda B.O","Sakaria B.O","Saredi Chhoti B.O"],"Sabla S.O":["Bharga B.O","Bhekhred B.O","Biloora B.O","Devpur B.O","Dolpur B.O","Gamdi B.O","Jogiwara B.O","Khanan B.O","Lodawal B.O","Miyala B.O","Munged B.O","Nandli B.O","Nithauva B.O","Pal Nithauwa B.O","Pindawal B.O","Rinchha B.O","Sagot B.O","Solanj B.O","Talora B.O","Valai B.O"],"Sagwara S.O":["Ara B.O","Gamda Brahamania B.O","Gowadi B.O","Palmavit B.O","Varsinghpur B.O"],"Saroda S.O":["Buchiya Bada B.O","Gada Jhumji B.O","Gada Wasan B.O","Kariyana B.O","Khadlai B.O","Padardi Badi B.O","Semaliya B.O","Vamasa B.O"]}},"Jhalawar":{"Baran North Sub Division":{"Anta Gas Power Project Anta S.O":["Badwa B.O","Bamolia Kalan B.O","Bijora B.O","Jai Nagar B.O","Kachri B.O","Pachel Kalan B.O","Sorkhand Kalan B.O","Tam Khera B.O"],"Anta S.O":["Bhojya Kheri B.O","Khajurana Kalan B.O","Mandeeta B.O","Mirja Pur B.O","Palaitha B.O","Raj Garh B.O","Sorsan B.O","Thikaria B.O"],"Bohat S.O":["Bada B.O","Hingonia B.O","Koyala B.O","Lisadia B.O","Miyada B.O","Simli B.O","Tisaya B.O"],"Kelwara S.O":["Badipura B.O","Balda B.O","Bhanwargarh B.O","Chhaatarganj B.O","Ghatti Colony B.O","Khandela B.O","Kherli B.O","Nahargarth B.O","Paraniya B.O"],"Kishan Ganj S.O":["Bajrang Garh B.O","Bansthuni B.O","Baroni B.O","Chhinod B.O","Digodpar B.O","Garda B.O","Missai B.O","Sakrawada B.O"],"Mangrol S.O":["Asnawar B.O","Bamori Kalan B.O","Bhatwada B.O","Dhumar Khedi B.O","Ishwarpura B.O","Jaloda Tejaji B.O","Jarela B.O","Karwari Kalan B.O","Kishanpura B.O","Mal Bamori B.O","Mau B.O","Piplod Kalan B.O","Raingarh B.O","Ramgarh B.O","Relawan B.O","Sevni B.O","Simlia B.O"],"Shahabad S.O Baran":["Agar B.O","Bamangaon B.O","Beel Kheda Dang B.O","Beel Kheda Mal B.O","Benta B.O","Bhoyal B.O","Deori B.O","Dhikwani B.O","Ganeshpura B.O","Kasba Nonera B.O","Kasba Thana B.O","Khanda Sahrol B.O","Khatka B.O","Mahodra B.O","Mundiyar B.O","Natai B.O","Rajpur B.O","Sahrol Taleti B.O","Samrania B.O","Sanwara B.O","Shubhadra Colony B.O"],"Siswali S.O":["Badgaon B.O","Baldarah B.O","Patunda B.O","Raithal B.O","Shahpura B.O","Tisaya B.O","Udpura B.O"]},"Baran South Sub Division":{"ATRU S.O":["Anatana B.O","Ardan B.O","Barlan B.O","Chardana B.O","Jalwara B.O","Kachra B.O","Khuri B.O","Marma Chah B.O","Merma Talab B.O","Mundla B.O","Patna B.O","Piplod B.O"],"Atone S.O":["Badora B.O","Bamori B.O","Bhensara B.O","Bichalas B.O","Katawar B.O","Richhanda B.O","Sakatpur B.O","Shergarh B.O"],"Baran MDG S.O":["Barana B.O","Batawada B.O","Bengana B.O","Chhajawa B.O","Dhoti B.O","Fatehpur B.O","Gajanpura B.O","Iklera B.O","Kalmanda B.O","Karnaheda B.O","Kherali B.O","Mandola B.O","Mathna B.O","Melkheri B.O","Moondla Bisoti B.O","Nareda B.O","Patheda B.O","Ratawad B.O","Sundlak B.O"],"Chhabra S.O":["Bapcha B.O","Batawada Par B.O","Bhilwada Neecha B.O","Bhulon B.O","Bhuwakheri B.O","Chachoda B.O","Godia Mehar B.O","Halgana B.O","Hana Heri B.O","Jaipla B.O","Kadia Ban B.O","Kadia Hat B.O","Kadia Nohar B.O","Kotrapar B.O","Kotri B.O","Kulinjara B.O","Mundkya B.O","Nipania B.O","Pachpada B.O","Pali B.O","Phalia B.O","Semli B.O","Teetar Kheri B.O","Telni B.O"],"Chhipa Barod S.O":["Ajnawar B.O","Bamorighata B.O","Banjari B.O","Bhavpura B.O","Bilendi B.O","Deori jodh B.O","Dholam B.O","Digod Jagir B.O","Digod Khalsa B.O","Gagchana B.O","Gordhanpra B.O","Harnawda Shaji ED B.O","Jhinjhni B.O","Kachnariya Kalan B.O","Kalmodiya B.O","Kalpajagir B.O","Khajuria B.O","Mohkampura B.O","Rai B.O","Sahjanpur B.O","Sarthal B.O","Sethkolu B.O"],"Salpura S.O":["Dilod B.O","Hani Heda B.O","Hathidilod B.O","Kharkheda Ramlothan B.O","Kundi B.O","Mawasa B.O","Mothpur B.O","Musai Gujaran B.O","Nanawata B.O","Phool Barod B.O","Tancha B.O"]},"Bhawani Mandi Sub Division":{"Bhawanimandi S.O":["Anwali Kalan B.O","Chor Kheri","Ganeshpura B.O","Ghatod B.O","Guradia Mana B.O","Kundi Kheda B.O","Mogra B.O","Narayan Kheda B.O","Sulia B.O"],"Chaumahla S.O":["Bardia Veer Ji B.O","Berla B.O","Chara B.O","Keetia B.O","Kumthia B.O","Kundla B.O","Magsi B.O","Parapeeli B.O","Parlia B.O","Ranaira B.O","Rawangurari B.O","Talawali B.O","Unhel Nagdev B.O"],"Dag S.O":["Devgarh B.O","Dhaturia B.O","Dobra B.O","Dodi B.O","Dudhalia B.O","Harnawda B.O","Jagdishpura B.O","Jamuniya B.O","Kayasara B.O","Luharia B.O","Mandirpur B.O","Nandpur B.O","Piplia Khurd B.O","Tisai B.O"],"Gangdhar S.O":["Guradia Jhala B.O","Kachnara B.O","Kelu Kheri B.O","Rampura B.O","Rojhana B.O","Sarwad B.O","Sunari B.O"],"Pach Pahar S.O":["Awar B.O","Bani B.O","Bisthunia B.O","Devgarh B.O","Guradia Joga B.O","Guradia Kalan B.O","Guradia Khurd B.O","Gurah B.O","Karawan B.O","Maralwada B.O","Mishroli B.O","Naharghatta B.O","Pagaria B.O","Sarod B.O","Silahgarh B.O","Singhpur B.O"],"Pirawa S.O":["Dabla Bhoj B.O","Danta B.O","Dharonia B.O","Govindpura B.O","Harnawda Gaja B.O","Khairana B.O","Kharpakalan B.O","Kotri B.O","Naulai B.O","Odiya Khedi B.O","Ramai Dalpat B.O","Rampuria B.O","Saroniya B.O"],"Raipur S.O Jhalawar":["Banore B.O","Dewal Kheda B.O","Ditya Khedi B.O","Fateh Garh B.O","Himmat Garh B.O","Jhumki B.O","Kali Talai B.O","Kutki B.O","Mathania B.O","Piplod B.O","Salri B.O","Semli Khan B.O","Soyala B.O","Suwas B.O"],"Shrichhattarpur S.O":["Bhilwari B.O","Gadia B.O","Gundi B.O","Jawahar Nagar B.O","Kanwara B.O","Khod B.O","Piplia B.O","Rajpura B.O","Samrai B.O"],"Sunel S.O":["Bolia Bujurg B.O","Chachhlao B.O","Dabla Kheenchi B.O","Dola B.O","Dubalia B.O","Gadia B.O","Hemda B.O","Karodia B.O","Mangispur B.O","Osav B.O","Salotia B.O","Sangria B.O","Semlia B.O","Sirpoi B.O","Unhel B.O"]},"Jhalawar Sub Division":{"Aklera S.O":["Ametha B.O","Badwad B.O","Baira Garh B.O","Churalia B.O","Deori Kalan B.O","Gehu Khedi B.O","Kam Khera B.O","Lasudia Shaha B.O","Lhas B.O","Maithun B.O","Mishroli B.O","Saredi B.O","Thanawad B.O","Thedol B.O","Turkadia B.O"],"Asnawar S.O":["Barodia B.O","Dungargaon B.O","Iktasa B.O","Junakheda B.O","Lawasal B.O","Panwasa B.O","Ruparel B.O"],"Bakani S.O":["Agaria B.O","Baday B.O","Dev Nagar B.O","Garwada B.O","Gurukul B.O","Karal Gaon B.O","Kushalpura B.O","Modi B.O","Nanore B.O","Thobariya Khurd B.O"],"Direct / Unassigned SO":["Bagher B.O","Bhimsagar Dam B.O","Borda Mau B.O","Duragpura B.O","Gagron B.O","Golbao","Gordhanpura B.O","Harigarh B.O","Laiphal B.O","Mandawar B.O","Mundla B.O"],"Ghatoli S.O":["Asalpur B.O","Bahalta B.O","Banskhedi Lodhan B.O","Binda Kheda B.O","Borband B.O","Borkhedi Gujran B.O","Gopalpura B.O","Gulkhedi","Kohri Jhar B.O","Pachola B.O","Sarda B.O","Sarkhandia B.O","Umaria B.O"],"Jhalara Patan City S.O":["Badbad B.O","Bhanwarsa B.O","Deori B.O","Dunda B.O","Govindpura B.O","Guradkheda B.O","Kalmandi Kalan B.O","Khanpuria B.O","Nasirabad B.O","Parlia Kulmi B.O","Ratlai B.O","Richhawan B.O","Rijhone B.O","Rundlao B.O","Salawad B.O","Titarwasa B.O"],"Khanpur S.O":["Akodiya B.O","Bhagwanpura B.O","Dahikheda B.O","Dobra B.O","Gadarwada Noorji B.O","Golana B.O","Jarga B.O","Jolpa B.O","Kanwarpura B.O","Khandi B.O","Leemi B.O","Maraitha B.O","Pakhrana B.O","Panwar B.O","Piplaj B.O","Sojpur B.O","Sumar B.O"],"Manohar Thana S.O":["Anwalheda B.O","Baneth B.O","Banskheda B.O","Banskhedi B.O","Chandipur B.O","Chandpura Bheelan B.O","Dangipura B.O","Garbolia B.O","Jawar B.O","Khatkakhedi B.O","Kherkheda B.O","Kolukheri Kalan B.O","Kolukheri Maliyan B.O","Maharajpura B.O","Manpasar B.O","Pindola B.O","Ranwasia B.O","Samrol B.O","Semlihat B.O","Sorti B.O","Thiakria B.O","Todri Jagannath B.O","Todrimeeran B.O"],"Sarola S.O":["Akawad Khurd B.O","Bareda B.O","Chanpa Khurd B.O","Dhanoda B.O","Karanwas B.O","Malanwas B.O","Taraj B.O"]}},"Kota":{"Kota East Sub Division":{"Aditya Nagar S.O":["Barodia Kalan B.O","Budh Khan B.O","Morak Gaon B.O"],"Bapawar S.O":["Bamla B.O","Khedia B.O","Kunjed B.O","Labaniya B.O","Laturi B.O","Moi Kalan B.O","Sahrod B.O","Tulsan B.O"],"Chechat S.O":["Alod B.O","Deoli Chechat B.O","Ghatoli B.O","Hatiya Kheri B.O","Khedli B.O","Ruddha Kheda B.O","Salera Khurd B.O"],"Engineering College Kota S.O":["Borabas B.O","Chand Baori B.O","Dolya B.O","Jaspura B.O"],"Kaithun S.O":["Aamli B.O","Aralia Jagir B.O","Arand Kheda B.O","Baniani B.O","Deoli Kaithun B.O","Dhakadkhedi B.O","Dhoti B.O","Galana B.O","Gandiphali B.O","Jakhora B.O","Khajuri B.O","Khajurna B.O","Khandgaon B.O","Kherdarasoolpur B.O","Khurad B.O","Mawasa B.O"],"Kanwas S.O":["Anwan B.O","Baluheda B.O","Bansya hedi B.O","Darrah B.O","Dhulet B.O","Hingonia B.O","Mamore B.O","Sawan Bhadon B.O"],"Khairabad Kota S.O":["Goyanda B.O","Richhadia B.O"],"Mandana S.O":["Bhanwaria B.O","Cable Nagar B.O","Dhani Kasar B.O","Gopalpura B.O","Mandlya B.O","Ranpur B.O","Ummedpura Mandana B.O"],"Morak S.O":["Kamalpura B.O","Kheemuch B.O","Kukra Khurd B.O"],"Ram Ganj Mandi S.O":["Deoli Khurd B.O","Julmi B.O","Kudaila B.O","Kumbhkot B.O","Pipa Khedi B.O","Satal Khedi B.O","Undwa B.O"],"Sangod S.O":["Borina Kalan B.O","Digod B.O","Hingi B.O","Kamolar B.O","Kishanpura B.O","Kundanpur B.O","Kuradia B.O","Mandap B.O","Rolana B.O","Shyampura B.O","Vinod Khurd B.O"],"Suket S.O":["Salawad Khurd B.O"],"Thermal Colony Kota S.O":["Girdharpura B.O","Nanta B.O"]},"Kota West Sub Division":{"Ayana S.O":["Ayani B.O","Durjanpura B.O","Jaloda Khatian B.O","Laxmi Pura B.O","Luhawad B.O"],"Digod S.O":["Dungarja B.O","Kotsuan B.O","Manasgaon B.O","Nimoda B.O","Parliya B.O","Tathed B.O"],"Direct / Unassigned SO":["Arjunpura B.O","Borkheda B.O","Kishan Pura Takiya B.O","Naya Nohra B.O","Sogaria B.O"],"Gadepan S.O":["Bamori B.O","Bhaura B.O","Sarola B.O"],"Itawa S.O":["Bambolia Kalan B.O","Binayaka B.O","Gainta B.O","Ganeshganj B.O","Karwad B.O","Khyawada B.O","Nonera B.O","Piplda B.O","Pushod B.O","Rajopa B.O","Ranodia B.O","Shahnawda B.O"],"Khatoli S.O":["Bagli B.O","Balupa B.O","Borda B.O","Chhapol B.O","Delod B.O","Dhipari B.O","Jatwada B.O","Jorawarpura B.O","Kakrawada B.O","Kethoda B.O","Miyana B.O","Nimola B.O","Talab B.O"],"Simlia S.O":["Bhanda Hera B.O","Choma Malian B.O","Dhaba B.O","Golya Hedi B.O","Haripura B.O","Polai Kalan B.O","Rel B.O","Suhana B.O","Ukalda B.O"],"Sultanpur Kota S.O":["Amarpura B.O","Banethia B.O","Barod B.O","Budha Deet B.O","Dhanwa B.O","Jhargaon B.O","Kharula B.O","Kherli Tanwaran B.O","Kishorepura B.O","Kotradeep Singh B.O","Lakh Sanija B.O","Madanpura B.O","Mandawara B.O","Morpa B.O","Nautara B.O","Takarwara B.O","Toran B.O","Ummedpura Sultanpur B.O"]}},"Tonk":{"Bundi East Sub Division":{"Direct / Unassigned SO":["Badodiya B.O","Borkhandi B.O","Chatarpura B.O","Dolara B.O","Gudha Nathawatan B.O","Khiniya B.O","Lalpura B.O","Mangal B.O","Matunda B.O","Neem Ka Kheda B.O","Ramganj B.O","Ramnagar B.O","Silore B.O","Talab Gaon B.O"],"Indergarh S.O (Bundi)":["Babai B.O","Mohanpura B.O"],"Kapren S.O":["Arnetha B.O","Balkasa B.O","Chardana B.O","Hingonia B.O","Jaithal B.O","Jaloda B.O","Karwala Ki Jhopri B.O","Roteda B.O"],"Karwar S.O":["Antarda B.O","Jarkhoda B.O","Kaithuda B.O","Khajoori B.O","Mani B.O","Neem Ka Khera B.O","Renthoda B.O","Talwas B.O"],"Kesoraipatan Sugar Factoy S.O":["Bhiya B.O","Chitawa B.O","Gamach B.O","Karwala B.O","Lesarda B.O","Maiza B.O","Radi B.O","Sarsala B.O","Sonagar B.O","Tirath B.O"],"Lakheri S.O":["Ajanda B.O","Bada Kheda B.O","Baswada B.O","Dei Kheda B.O","Dhagaria B.O","Ghat Ka Barana B.O","Laban B.O","Makhida B.O","Notada B.O","Papdi B.O","Rebarpura B.O","Sakhawda B.O","Utharana B.O"],"Namana S.O":["Amli B.O","Budhpura B.O","Dabi B.O","Dhanesar B.O","Gadarda B.O","Jawahar Sagar Dam B.O","Kalpuria B.O","Khadipur B.O","Lambakho B.O","Loicha B.O"],"Sumerganj Mandi S.O":["Anghora B.O","Balban B.O","Chanda Khurd B.O","Daulatpura B.O","Nawalpura B.O"],"Talera S.O (Bundi)":["Alphanagar B.O","Anthada B.O","Bajar B.O","Ballop B.O","Barundhan B.O","Dehit B.O","Dora B.O","Gumanpura B.O","Jamitpura B.O","Jhakhmund B.O","Ladpura B.O","Laxmipura B.O","Leeleda B.O","Notada B.O","Sunwasa B.O"]},"Bundi West Sub Division":{"Baranaya Gaon S.O":["Abar B.O","Alod B.O","Basoli B.O","Chetan B.O","Dhowara B.O","Guda Turkadi B.O","Mendi B.O","Negharh B.O","Owan B.O","Ramchandra Ji Ka Kheda B.O","Sathur B.O"],"Dablana S.O":["Akoda B.O","Bhawanipura B.O","Bherupura Antri B.O","Borda B.O","Gothra B.O","Ranipura B.O","Ronija B.O","Sanwatgarh B.O","Soran B.O","Thikarda B.O"],"Dei S.O":["Bansi B.O","Bhajneri B.O","Dabeta B.O","Dokun B.O","Dugari B.O","Guda Deo Ji B.O","Gudasadawartia B.O","Morsan B.O","Sadera B.O","Sahan B.O"],"Hindoli S.O":["Chatarganj B.O","Sahaspuriya B.O"],"Khatkar S.O":["Ajeta B.O","Bamori B.O","Bherupura Ojhha B.O","Borda Kachhiyan B.O","Gendoli B.O","Jawati Kalan B.O","Jetpur B.O","Jhali Ji Ka Barana B.O","Khyawda B.O","Luharpura B.O","Nayagaon B.O","Peepliya B.O","Pholai B.O","Raithal B.O","Rajwas B.O","Rehana B.O"],"Nainwan S.O":["Bachola B.O","Balapura B.O","Bamangaon B.O","Chainpuria B.O","Dhanugaon B.O","Gambhira B.O","Jajawar B.O","Khanpura B.O","Phuleta B.O","Rajalawata B.O","Samidhi B.O","Sisola B.O","Suwania B.O"],"Umar S.O":["Basni B.O","Guda Gokulpura B.O","Kachola B.O","Pagaran B.O","Pech Ki Baori B.O","Phalenda B.O","Thana B.O","Tonkra B.O","Vijaygarh B.O"]},"Malpura Sub Division":{"Avikanagar S.O":["Chandsen B.O","Kadila B.O","Kalmanda B.O"],"Deoli S.O (Tonk)":["Ambapura Colony Daulta B.O","Botunda B.O","Deoli Gaon B.O","Gaonri B.O","Kaseer B.O","Rajmahal B.O"],"Diggi S.O":["Bheepur B.O","Borkhandi B.O","Chainpura B.O","Chavandia B.O","Chosla B.O","Deshma B.O","Dholi B.O","Jhirana B.O","Lawa B.O","Malikpur B.O","Naner B.O","Nimera B.O","Sitarampura B.O","Soda B.O","Soda Baori B.O"],"Lambaharisingh S.O":["Antoli B.O","Budha Dewal B.O","Jharli B.O","Kacholia B.O","Morla B.O","Sindoliya B.O"],"Malpura S.O":["Aliyari B.O","Awara B.O","Barol B.O","Datob B.O","Dungri Kalan B.O","Ganwar B.O","Indoli B.O","Kantoli B.O","Kookar B.O","Kuharakalan B.O","Kurar B.O","Mandolai B.O","Mehrun B.O","Moar B.O","Nagar B.O","Pachewar B.O","Panwalia B.O","Parli B.O","Rajpura B.O","Reendliya B.O","Reendliya Rampura B.O","Sanwaria B.O","Tilanju B.O","Tordisagar B.O","Uniara Khurd B.O"],"Nasirda S.O":["Beejwad B.O","Dabar Kalan B.O","Hisampur B.O","Maleda B.O","Thanwala B.O","Titaria B.O"],"Panwar S.O":["Chandli B.O","Niwaria B.O","Polyada B.O","Sanwatgarh B.O"],"Peeplu S.O":["Bagari B.O","Bagdawa B.O","Chogai B.O","Dardaturki B.O","Kashipura B.O","Kathmana B.O","Loharwara B.O","Phyawadi B.O","Ranoli B.O","Sandera B.O"],"Todarai Singh S.O":["Bansera B.O","Baori B.O","Barwas B.O","Bassi B.O","Bhanwata B.O","Bhasu B.O","Bisalpur B.O","Dabardumba B.O","Ganeti B.O","Hamirpur B.O","Indokia B.O","Kakalwad B.O","Khareda B.O","Lamba Kalan B.O","Laxmipura B.O","Mor Bhatiyan B.O","Mundia Kalan B.O","Thadoli B.O"]},"Tonk Sub Division":{"Aligarh S.O (Tonk)":["Amli B.O","Bilota B.O","Choru B.O","Deoli B.O","Hedri Pura B.O","Kholiya B.O","Kunder B.O","Mandawara B.O","Mohammed Pura B.O","Pachala B.O","Payga B.O","Shop B.O"],"Banasthali Vidya Peeth S.O":["Chaturbhujpura B.O","Jodhpuria B.O","Palai B.O","Raholi B.O","Sunara B.O"],"Direct / Unassigned SO":["Arniya Kedar B.O","Bambore B.O","Bharni B.O","Chandlai B.O","Chhan B.O","Dakhiya B.O","Dardahind B.O","Deoli Bhanchi B.O","Dhuwan B.O","Dodwari B.O","Galod B.O","Geroli B.O","Ghas B.O","Harchandera B.O","Kabra B.O","Lamba B.O","Lawadar B.O","Mandawar B.O","Mehandwas B.O","Palda B.O","Pasrotia B.O","Sankhana B.O","Solangpura B.O","Sonwa B.O","Soran B.O","Takholi B.O","Wazirpura B.O"],"Duni S.O (Tonk)":["Anwan B.O","Banthali B.O","Dewarawas B.O","Ghad B.O","Juniya B.O","Kanwara B.O","Rajkot B.O","Santhali B.O","Sitapura B.O","Tonkrawas B.O"],"Jhilai S.O":["Bahad B.O","Bhartala B.O","Datwas B.O","Dehlod B.O","Jamdoli B.O","Khareda Bujurg B.O","Khirgi B.O","Lalwadi B.O","Mahapura B.O","Nayagaon B.O","Nohata B.O","Sirohi B.O","Titonli(Badagaon) B.O"],"Nagarfort S.O":["Balunda B.O","Chandwar B.O","Charnet B.O","Gothara B.O","Gurai B.O","Kakor B.O","Phuleta B.O","Ranipura B.O","Roopwas B.O","Satwara B.O"],"Newai S.O":["Baroni B.O","Chainpuria B.O","Chanani B.O","Dangarthal B.O","Hatuna B.O","Jaulan B.O","Jugalpura B.O","Khandewat B.O","Khandwa B.O","Luhara B.O","Mundia B.O","Natwara B.O","Pahari B.O","Parana B.O","Rajwas B.O","Seedra B.O","Siras B.O","Sohela B.O"],"Uniara S.O":["Balithal B.O","Banetha B.O","Bosariya B.O","Jhundwa B.O","Kachrawata B.O","Khatoli B.O","Khelniya B.O","Mohammed Garh B.O","Palai B.O","Roop Pura B.O","Sunthra B.O","Sureli B.O"]}},"Udaipur":{"Salumber Sub Division":{"Chawand S.O":["Dayli B.O","Katanwara B.O","Nathara B.O","Thana B.O"],"Dhelana S.O":["Chorai B.O","Depur B.O","Dhankiwara B.O","Kunda B.O","Rajol B.O"],"Intali Khera S.O":["Badawali B.O","Baroda B.O","Bhoraipal B.O","Dagar B.O","Intali Pal B.O","Mallada B.O","Noli B.O","Rathora B.O"],"Jhadol (S) S.O":["Badgaon B.O","Chatpur B.O","Dhingri B.O","Ghatod B.O","Kantora B.O","Palodara B.O","Piladhar B.O","Sallada B.O","Sarsia B.O","Shyampura B.O","Udaipuria Jagir B.O","Veerpura B.O"],"Jhallara S.O":["Amalwa","Amloda B.O","Bhabrana B.O","Budel B.O","Dhaora","Dholgiri Ka Khera B.O","Ghated B.O","Jetana B.O","Jodhpur Khurd B.O","Kalyankalan B.O","Karakalan B.O","Manpur B.O","Matasula B.O","Nayagaon B.O","Payara B.O","Samoda B.O","Sheshpur B.O"],"Kalyanpur S.O":["Godasar B.O","Katev B.O","Pandiyawara B.O","Shaktawat Ka Guda B.O","Tokar B.O"],"Salumber S.O":["Adkalia B.O","Bamnia B.O","Banoda B.O","Bassi B.O","Bassi Junjawat B.O","Bedawal B.O","Chiboda B.O","Dal B.O","Deogam B.O","Dharod B.O","Gamda Pal B.O","Isarwas Dangiyan B.O","Jambuda B.O","Karawali B.O","Kharka B.O","Kherad B.O","Malpur B.O","Morila B.O","Orwaria B.O","Saradi B.O","Seria B.O","Thada B.O","Toda B.O"],"Sarara S.O":["Bana Khurd B.O","Kejad B.O","Pal Nimboda B.O","Pal Sarara B.O","Sagtara B.O"],"Semari S.O":["Chandora B.O","Jambuda B.O","Kolar B.O","Kuradia B.O","Medi Dhani B.O","Navda B.O","Sagtari B.O","Shayampura B.O","Surkhand Ka Khera B.O"]},"Udaipur Central Sub Division":{"Chhani S.O":["Adiwali B.O","Balicha B.O","Dabaycha B.O","Deri B.O","Harshawara B.O","Jayra B.O","Kanbai B.O","Karawada B.O","Nayagaon B.O","Patia B.O","Sarera B.O","Sundra B.O","Thana B.O"],"Jhadol (P) S.O":["Adkalia B.O","B K Kherwara B.O","Baghpura B.O","Damana B.O","Dewas B.O","Dheemari B.O","Dodawali B.O","Godana B.O","Gogala B.O","Gorana B.O","Jekra B.O","Khakhad B.O","Madla B.O","Madri B.O","Makradeo B.O","Mohd. Phalasia B.O","Nenbara","Pipalwara B.O","Saradeet B.O","Sultan Ji ka Kherwara B.O"],"Kherwara S.O":["Badla B.O","Barothi B.O","Bawalwara B.O","Bayri B.O","Bhanda B.O","Dhinkwas B.O","Ghodi B.O","Jawas B.O","Karchha B.O","Katarwas B.O","Khandiobri B.O","Khanmeen B.O","Larathi B.O","Nichla Mandwa B.O.","Pograkalan B.O","Saroli B.O","Sulai B.O","Suveri B.O"],"Ogna S.O":["Ambawa","Beerothi B.O","Gejvi B.O","Padawali B.O","Peelak","Sameeja B.O","Vass B.O"],"Phalasia S.O":["Ambassa B.O","Amiwara B.O","Amlia B.O","Bichhiwara B.O","Chhali Bokra","Daiya B.O","Kolyari B.O","Lathuni B.O","Manpur B.O","Nichli Sigri B.O","Oda B.O","Som B.O","Upreta B.O"],"Rishabhdeo S.O":["Balua B.O","Bhudar B.O","Bilakh B.O","Garnalakotra B.O","Godawat Gorimba B.O","Kagdar B.O","Kanuwara B.O","Kojawara B.O","Massaron Ki Obri B.O","Paderi B.O","Pareda B.O","Pipli (A) B.O","Pipli (B) B.O","Sagwara B.O","Ugamna Kotra B.O"]},"Udaipur East Sub Division":{"Badgaon S.O":["Amberi B.O","Barda B.O","Bari Tb S B.O","Bedla B.O","Bhutala B.O","Godach B.O","Iswal B.O","Kadia B.O","Lakhawali B.O","Losing B.O","Loyra B.O","Madar B.O","Narayan Seva Sansthan B.O","Nedach B.O","Sapetia B.O","Thoor B.O"],"Bambora S.O":["Aloo Khera","Ballabh B.O","Dhavdi B.O","Gingla B.O","Gudel B.O","Gudli B.O","Idana B.O","Khana Ka Talab B.O","Mayada B.O","Panund B.O","Phila B.O","Sihad B.O","Sisodiyon Ka Gurha","Sulawas B.O","Tekan B.O","Utharda B.O"],"Kurawar S.O":["Adwas B.O","Ajbara B.O","Bemla B.O","Dantesar B.O","Deoda","Jagat B.O","Jawad B.O","Kojon Ka Gurha B.O","Methudi B.O","Naijhar B.O","Partal B.O","Ramaj B.O","Semal B.O","Shishvi B.O","Wali B.O"],"Nai S.O":["Alsigarh B.O","Bari Undri B.O","Bujhra B.O","Pai B.O","Sisarma B.O"],"Parsad S.O":["Barapal B.O","Chanawada B.O","Kaya B.O","Paduna B.O","Pal Kharwad B.O","Sarupal B.O","Tidi B.O"],"Udaipur Industrial Area S.O":["Bhoiyon Ki Pancholi B.O","Chansda B.O","Jhamar Kotra B.O","Kaladwas B.O","Kanpur B.O","Kharwa B.O","Lakadwas B.O","Matoon B.O","Umaramines B.O"],"Zawar Mines S.O":["Deopura B.O","Jawar B.O","Mahuwara B.O","Padla B.O","Singhatwara B.O"]},"Udaipur North Sub Division":{"Bhinder S.O":["Badgaon B.O","Bansada B.O","Bhopa Khera B.O","Chargadia B.O","Dhundia B.O","Hinta B.O","Kundai B.O","Motida B.O","Saleda B.O","Sarangpura B.O","kunthwas B.O"],"Dabok S.O":["Daroli B.O","Gupri B.O","Khedi B.O","Merta B.O","Nandwel B.O"],"Kanore S.O":["Agad B.O","Akola B.O","Amar Pura B.O","Anjani B.O","Arnia B.O","Baalicha B.O","Bharev B.O","Borka Pani","Deolia B.O","Dhamniya B.O","Dhamniya Jageer","Dhar","Dhikiya B.O","Dholia B.O","Ghata","Jambua","Kali Bhit B.O","Kookra","Kun B.O","Laku Ka Lewa B.O","Lasadia B.O","Lunda B.O","Pithalpura B.O","Sarangpura B.O"],"Kheroda S.O":["Amar Pura B.O","Arinda B.O","Baggad B.O","Barodia B.O","Batharda Kalan B.O","Batharda Khurd B.O","Kharsan B.O","Majawada B.O","Menar B.O","Modi B.O","Onarsingh Ki Bhagal B.O","Vana B.O"],"Udaipur Shastri Circle S.O":["Balicha B.O","Bhuwana B.O","Dakan Kotra B.O","Dhinkli B.O","Kewda Khurd B.O","Titardi B.O"],"Zinc Smelter S.O":["Bhalon Ka Guda B.O","Bhensda Kalan B.O","Bichhadi B.O","Debari B.O","Gudli B.O","Sakroda B.O"]},"Udaipur South Sub Division":{"Gogunda S.O":["Bagdunda B.O","Bhadviguda B.O","Chatia Khedi B.O","Chhali B.O","Chorbaori B.O","Kachhaba B.O","Mada B.O","Majawad B.O","Majawadi B.O","Modi B.O","Morwal B.O","Nal B.O","Obra Kalan B.O","Ravlia Khurd B.O","Rawalia Kalan B.O","Seewariya","Surajgarh B.O"],"Kotra S.O":["Bakhel B.O","Barli B.O","Bhata Ka Pani","Bikarni B.O","Dhedmaria B.O","Gura","Guran B.O","Jed B.O","Jogiwara B.O","Juda B.O","Kagwas B.O","Khajuria B.O","Khara","Mahad B.O","Mahadi B.O","Mamer B.O","Manasi","Mandawal B.O","Mandwa B.O","Medi B.O","Merpur B.O","Nayawas B.O","Sada B.O","Samoli B.O","Sandraf B.O","Talab","Tepur","Torna","Umariya"],"Nandeshma S.O":["Amba Ka Khadra","Bekria B.O","Bharel","Chapa Ki nal","Dhol B.O","Dhundi B.O","Gogrood B.O","Jaswantgarh B.O","Jhadoli B.O","Karda B.O","Kyari B.O","Malwa Ka Chora B.O","Mewaron Ka Math B.O","Paner B.O","Peeparmal","Peepli Khera","Pipla B.O","Rao Madra B.O","Royda B.O","Tarpal B.O","Teja Ka Was B.O"],"Sayra S.O":["B K Kalwana B.O","Bhanpura B.O","Bokhada B.O","Diyan B.O","Ganawal B.O","Jemli B.O","Kamol B.O","Padrada B.O","Palasma B.O","Punawali B.O","Roachh B.O","Semad B.O","Singhara B.O","Suavaton Ka Guda B.O"]}}};
+
+  const divEl = document.getElementById('division');
+  const subEl = document.getElementById('subDivision');
+  const aoEl = document.getElementById('accountOffice');
+  const boEl = document.getElementById('boName');
+  const qtyEl = document.getElementById('stickerCount');
+  const summaryEl = document.getElementById('summaryStrip');
+  const formEl = document.getElementById('stickerForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const statusEl = document.getElementById('statusMsg');
+  const searchInput = document.getElementById('quickSearch');
+  const searchResults = document.getElementById('searchResults');
+
+  const FLAT_INDEX = [];
+  Object.keys(HIERARCHY).forEach(div => {
+    Object.keys(HIERARCHY[div]).forEach(sub => {
+      Object.keys(HIERARCHY[div][sub]).forEach(ao => {
+        HIERARCHY[div][sub][ao].forEach(bo => {
+          FLAT_INDEX.push({ div, sub, ao, bo, searchKey: bo.toLowerCase() });
+        });
+      });
+    });
+  });
+
+  function initDivisions() {
+    Object.keys(HIERARCHY).forEach(div => {
+      const opt = document.createElement('option');
+      opt.value = div;
+      opt.textContent = div;
+      divEl.appendChild(opt);
+    });
+  }
+
+  function resetSelect(el, placeholder) {
+    el.innerHTML = `<option value="">${placeholder}</option>`;
+    el.disabled = true;
+  }
+
+  function updateSummary() {
+    if (divEl.value && subEl.value && aoEl.value && boEl.value) {
+      summaryEl.style.display = 'block';
+      summaryEl.innerHTML = `Selected Path: <strong>${divEl.value}</strong> &rarr; <strong>${subEl.value}</strong> &rarr; <strong>${aoEl.value}</strong> &rarr; <strong>${boEl.value}</strong>`;
+    } else {
+      summaryEl.style.display = 'none';
+    }
+  }
+
+  divEl.addEventListener('change', () => {
+    resetSelect(subEl, '-- Select Sub Division --');
+    resetSelect(aoEl, '-- Select Account Office --');
+    resetSelect(boEl, '-- Select BO Name --');
+    updateSummary();
+
+    const div = divEl.value;
+    if (!div) return;
+
+    Object.keys(HIERARCHY[div]).forEach(sub => {
+      const opt = document.createElement('option');
+      opt.value = sub;
+      opt.textContent = sub;
+      subEl.appendChild(opt);
+    });
+    subEl.disabled = false;
+  });
+
+  subEl.addEventListener('change', () => {
+    resetSelect(aoEl, '-- Select Account Office --');
+    resetSelect(boEl, '-- Select BO Name --');
+    updateSummary();
+
+    const div = divEl.value;
+    const sub = subEl.value;
+    if (!sub) return;
+
+    Object.keys(HIERARCHY[div][sub]).forEach(ao => {
+      const opt = document.createElement('option');
+      opt.value = ao;
+      opt.textContent = ao;
+      aoEl.appendChild(opt);
+    });
+    aoEl.disabled = false;
+  });
+
+  aoEl.addEventListener('change', () => {
+    resetSelect(boEl, '-- Select BO Name --');
+    updateSummary();
+
+    const div = divEl.value;
+    const sub = subEl.value;
+    const ao = aoEl.value;
+    if (!ao) return;
+
+    HIERARCHY[div][sub][ao].forEach(bo => {
+      const opt = document.createElement('option');
+      opt.value = bo;
+      opt.textContent = bo;
+      boEl.appendChild(opt);
+    });
+    boEl.disabled = false;
+  });
+
+  boEl.addEventListener('change', updateSummary);
+
+  searchInput.addEventListener('input', () => {
+    const q = searchInput.value.trim().toLowerCase();
+    if (q.length < 3) {
+      searchResults.style.display = 'none';
+      return;
+    }
+    const matches = FLAT_INDEX.filter(item => item.searchKey.includes(q)).slice(0, 25);
+    if (matches.length === 0) {
+      searchResults.innerHTML = '<div class="search-item"><div class="bo-path">No matching BO found</div></div>';
+      searchResults.style.display = 'block';
+      return;
+    }
+    searchResults.innerHTML = matches.map((m, idx) => `
+      <div class="search-item" data-idx="${idx}">
+        <div class="bo-title">${m.bo}</div>
+        <div class="bo-path">${m.div} &rarr; ${m.sub} &rarr; ${m.ao}</div>
+      </div>
+    `).join('');
+    searchResults.style.display = 'block';
+
+    Array.from(searchResults.querySelectorAll('.search-item')).forEach((el, i) => {
+      el.addEventListener('click', () => {
+        const chosen = matches[i];
+        divEl.value = chosen.div;
+        divEl.dispatchEvent(new Event('change'));
+        subEl.value = chosen.sub;
+        subEl.dispatchEvent(new Event('change'));
+        aoEl.value = chosen.ao;
+        aoEl.dispatchEvent(new Event('change'));
+        boEl.value = chosen.bo;
+        boEl.dispatchEvent(new Event('change'));
+
+        searchInput.value = '';
+        searchResults.style.display = 'none';
+        qtyEl.focus();
+      });
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+      searchResults.style.display = 'none';
+    }
+  });
+
+  const STORAGE_KEY = 'indiapost_sticker_entries_v1';
+  function getSavedEntries() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    } catch {
+      return [];
+    }
+  }
+
+  function renderLogs() {
+    const entries = getSavedEntries();
+    const recentCard = document.getElementById('recentCard');
+    const logList = document.getElementById('logList');
+    if (entries.length === 0) {
+      recentCard.style.display = 'none';
+      return;
+    }
+    recentCard.style.display = 'block';
+    logList.innerHTML = entries.slice().reverse().slice(0, 10).map(item => `
+      <li>
+        <span><strong>${item.boName}</strong> <span style="opacity:0.7">(${item.subDivision})</span></span>
+        <span class="log-qty">${item.stickersPasted} stickers</span>
+      </li>
+    `).join('');
+  }
+
+  function showStatus(msg, isSuccess) {
+    statusEl.textContent = msg;
+    statusEl.className = 'status-msg ' + (isSuccess ? 'status-success' : 'status-error');
+    statusEl.style.display = 'block';
+    setTimeout(() => { statusEl.style.display = 'none'; }, 5000);
+  }
+
+  formEl.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+      timestamp: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
+      division: divEl.value,
+      subDivision: subEl.value,
+      accountOffice: aoEl.value,
+      boName: boEl.value,
+      stickersPasted: Number(qtyEl.value)
+    };
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting...';
+
+    try {
+      if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.startsWith('http')) {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      }
+
+      const existing = getSavedEntries();
+      existing.push(payload);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+      renderLogs();
+
+      showStatus(
+        GOOGLE_SCRIPT_URL
+          ? `Saved! ${payload.boName} (${payload.stickersPasted} stickers) sent to Google Sheet.`
+          : `Saved locally! ${payload.boName} (${payload.stickersPasted} stickers). Link GOOGLE_SCRIPT_URL to sync online.`,
+        true
+      );
+
+      boEl.value = '';
+      qtyEl.value = '';
+      updateSummary();
+      boEl.focus();
+    } catch (err) {
+      showStatus('Network error while submitting. Please check connection and retry.', false);
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit Entry';
+    }
+  });
+
+  document.getElementById('downloadCsvBtn').addEventListener('click', () => {
+    const entries = getSavedEntries();
+    if (!entries.length) return;
+    const headers = ['Timestamp', 'Division', 'Sub Division', 'Account Office', 'BO Name', 'Number of Stickers Pasted'];
+    const rows = entries.map(r => [
+      `"${r.timestamp}"`,
+      `"${r.division}"`,
+      `"${r.subDivision}"`,
+      `"${r.accountOffice}"`,
+      `"${r.boName}"`,
+      r.stickersPasted
+    ].join(','));
+    const csvContent = [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Sticker_Responses_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  initDivisions();
+  renderLogs();
+</script>
+</body>
+</html>
+```[cite: 1]
